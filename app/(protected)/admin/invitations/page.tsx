@@ -20,12 +20,14 @@ import {
   Card,
   Form,
   Input,
+  Table,
   Select,
   Space,
   Tag,
 } from "antd";
-import { useEffect, useState } from "react";
-import DataTable from "../../../components/DataTable";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import type { TablePaginationConfig } from "antd/es/table";
 import PageContent from "../../../components/PageContent";
 
 interface InviteFormValues {
@@ -47,28 +49,45 @@ const getErrorMessage = (error: unknown) =>
 
 export default function InvitationsPage() {
   const { message } = App.useApp();
+  const searchParams = useSearchParams();
   const [form] = Form.useForm<InviteFormValues>();
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [emailSearch, setEmailSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<Invitation["status"] | undefined>(() => {
+    const value = searchParams.get("status");
+    return value === "PENDING" || value === "ACCEPTED" || value === "EXPIRED" || value === "REVOKED" ? value : undefined;
+  });
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [total, setTotal] = useState(0);
+  const [listError, setListError] = useState("");
 
-  const loadInvitations = async (email = "") => {
+  const loadInvitations = useCallback(async (email = emailSearch, pageNumber = page) => {
     setLoading(true);
     try {
       const response = await invitationService.getInvitations({
-        page: 0,
-        pageSize: 10,
+        page: pageNumber,
+        pageSize,
+        status: statusFilter,
         email,
       });
       setInvitations(response.data);
+      setTotal(response.total);
+      setListError("");
+      if (!response.data.length && pageNumber > 0 && pageNumber * pageSize >= response.total) {
+        const validPage = Math.max(0, Math.ceil(response.total / pageSize) - 1);
+        setPage(validPage);
+        // Changing page triggers the existing effect, which refetches the last valid page.
+      }
     } catch (error) {
-      message.error(getErrorMessage(error));
+      setListError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
-  };
+  }, [emailSearch, page, pageSize, statusFilter]);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -76,7 +95,7 @@ export default function InvitationsPage() {
     }, 300);
 
     return () => window.clearTimeout(timeoutId);
-  }, [emailSearch]);
+  }, [emailSearch, page, pageSize, statusFilter, loadInvitations]);
 
   const handleInvite = async (values: InviteFormValues) => {
     setSubmitting(true);
@@ -84,7 +103,8 @@ export default function InvitationsPage() {
       await invitationService.inviteMember(values);
       message.success("Invitation sent successfully.");
       form.resetFields();
-      await loadInvitations(emailSearch);
+      setPage(0);
+      await loadInvitations(emailSearch, 0);
     } catch (error) {
       message.error(getErrorMessage(error));
     } finally {
@@ -97,7 +117,7 @@ export default function InvitationsPage() {
     try {
       await invitationService.resendInvitation(id);
       message.success("Invitation resent.");
-      await loadInvitations(emailSearch);
+      await loadInvitations();
     } catch (error) {
       message.error(getErrorMessage(error));
     } finally {
@@ -110,7 +130,7 @@ export default function InvitationsPage() {
     try {
       await invitationService.cancelInvitation(id);
       message.success("Invitation cancelled.");
-      await loadInvitations(emailSearch);
+      await loadInvitations();
     } catch (error) {
       message.error(getErrorMessage(error));
     } finally {
@@ -173,7 +193,7 @@ export default function InvitationsPage() {
               type="link"
               danger
               icon={<StopOutlined />}
-              disabled={disabled || record.status === "CANCELLED"}
+              disabled={disabled || record.status !== "PENDING"}
               onClick={() => handleCancel(record.id)}
             >
               Cancel
@@ -229,17 +249,47 @@ export default function InvitationsPage() {
         </Card>
 
         <Card title="Invitation list">
-          <DataTable
+          {listError && <Alert type="error" showIcon title="Could not load invitations" description={listError} action={<Button size="small" onClick={() => void loadInvitations()}>Try again</Button>} />}
+          <div className="admin-invitation-filters">
+            <Input.Search
+              aria-label="Search invitation by email"
+              placeholder="Search invitation by email..."
+              allowClear
+              value={emailSearch}
+              onChange={(event) => { setEmailSearch(event.target.value); setPage(0); }}
+            />
+            <Select
+              aria-label="Filter invitation status"
+              allowClear
+              placeholder="All statuses"
+              value={statusFilter}
+              onChange={(value) => { setStatusFilter(value); setPage(0); }}
+              options={[
+                { value: "PENDING", label: "Pending" },
+                { value: "ACCEPTED", label: "Accepted" },
+                { value: "EXPIRED", label: "Expired" },
+                { value: "REVOKED", label: "Revoked" },
+              ]}
+            />
+          </div>
+          <Table
             columns={columns}
             dataSource={invitations}
             rowKey="id"
             loading={loading}
-            showSearch
-            searchPlaceholder="Search invitation by email..."
-            searchValue={emailSearch}
-            onSearchChange={setEmailSearch}
-            clientSideSearch={false}
-            emptyText="No invitations have been created yet."
+            onChange={(pagination: TablePaginationConfig) => {
+              if (pagination.pageSize && pagination.pageSize !== pageSize) {
+                setPageSize(pagination.pageSize);
+                setPage(0);
+              } else if (pagination.current) setPage(pagination.current - 1);
+            }}
+            pagination={{
+              current: page + 1, pageSize, total, showSizeChanger: true,
+              pageSizeOptions: [10, 20, 50],
+              showTotal: (count, range) => `${range[0]}–${range[1]} / ${count}`,
+            }}
+            scroll={{ x: "max-content" }}
+            locale={{ emptyText: emailSearch || statusFilter ? "No invitations match the selected filters." : "No invitations have been created yet." }}
           />
         </Card>
       </Space>

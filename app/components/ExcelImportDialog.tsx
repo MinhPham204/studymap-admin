@@ -98,7 +98,7 @@ export default function ExcelImportDialog({
             Valid
           </Tag>
         ) : (
-          <Space direction="vertical" size={2}>
+          <Space orientation="vertical" size={2}>
             {record._errors.map((err, i) => (
               <Tag icon={<CloseCircleOutlined />} color="error" key={i}>
                 {err}

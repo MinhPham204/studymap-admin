@@ -14,25 +14,34 @@ export default function AntdProvider({
       theme={{
         algorithm: theme.defaultAlgorithm,
         token: {
-          colorPrimary: "#1677ff",
-          borderRadius: 6,
-          fontFamily:
-            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+          colorPrimary: "#0ea5e9",
+          colorInfo: "#0369a1",
+          colorSuccess: "#16a34a",
+          colorWarning: "#d97706",
+          colorError: "#dc2626",
+          colorText: "#0f172a",
+          colorTextSecondary: "#475569",
+          colorBorder: "#e2e8f0",
+          colorBgLayout: "#f8fafc",
+          borderRadius: 8,
+          fontFamily: 'var(--font-dm-sans), "DM Sans", sans-serif',
         },
         components: {
           Layout: {
             siderBg: "#ffffff",
             headerBg: "#ffffff",
-            bodyBg: "#f5f5f5",
+            bodyBg: "#f8fafc",
           },
           Menu: {
             itemBg: "#ffffff",
-            itemSelectedBg: "#e6f4ff",
-            itemSelectedColor: "#1677ff",
+            itemSelectedBg: "#e0f2fe",
+            itemSelectedColor: "#0369a1",
+            itemHoverBg: "#f1f5f9",
           },
           Table: {
-            headerBg: "#fafafa",
-            rowHoverBg: "#f5f5f5",
+            headerBg: "#f8fafc",
+            rowHoverBg: "#f0f9ff",
+            borderColor: "#e2e8f0",
           },
           Card: {
             paddingLG: 24,

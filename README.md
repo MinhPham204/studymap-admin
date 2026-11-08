@@ -43,6 +43,11 @@ Route groups in parentheses are source directories, not URL segments.
 | `/admin/teachers` | Teacher lookup |
 | `/admin/students` | Student lookup |
 | `/admin/invitations` | Create/list/revoke/resend invitations |
+| `/admin/payment-catalog` | Publish PRO and credit package prices, benefits, visibility and version history |
+| `/admin/payment-support` | Search paginated orders, payments, subscriptions and credit; assign and document support cases |
+| `/admin/roadmap-storage` | Search roadmap metadata, quota usage and read-only file health candidates |
+| `/admin/operations-jobs` | Review paginated persisted Profile email delivery and Roadmap import failures |
+| `/admin/operations-audit` | Search admin action audit events by actor, target, action, time and outcome |
 | `/admin/roadmap-categories` | Category management |
 | `/admin/teachers/[teacherId]/roadmaps` | Selected teacher's roadmaps |
 | `/admin/teachers/[teacherId]/roadmaps/[roadmapId]/storages` | Roadmap file oversight |

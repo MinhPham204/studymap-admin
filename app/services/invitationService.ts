@@ -50,6 +50,12 @@ export const invitationStatusColors: Record<InvitationStatus, string> = {
   REVOKED: 'default',
 };
 
+async function invitationError(response: Response, fallback: string): Promise<Error> {
+  const body = await response.json().catch(() => null) as { message?: unknown } | null;
+  const serverMessage = typeof body?.message === 'string' ? body.message.trim() : '';
+  return new Error(response.status < 500 && serverMessage ? serverMessage : fallback);
+}
+
 export const invitationService = {
   async getInvitations(options: {
     page?: number;
@@ -182,19 +188,7 @@ export const invitationService = {
         cache: 'no-store',
       },
     );
-    if (
-      response.status === 400 ||
-      response.status === 404 ||
-      response.status === 401
-    ) {
-      const errorData = await response.json();
-
-      throw new Error(
-        errorData?.message || 'Invitation not found. It may have been deleted.',
-      );
-    } else if (!response.ok) {
-      throw new Error('Failed to resend invitation.');
-    }
+    if (!response.ok) throw await invitationError(response, 'Could not resend invitation. Try again shortly.');
 
     const result = (await response.json()) as ApiResponse<InvitationResponse>;
 
@@ -222,8 +216,6 @@ export const invitationService = {
         cache: 'no-store',
       },
     );
-    if (!response.ok) {
-      throw new Error('Failed to cancel invitation.');
-    }
+    if (!response.ok) throw await invitationError(response, 'Could not revoke invitation. Try again shortly.');
   },
 };
