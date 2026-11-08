@@ -18,4 +18,15 @@ if (!url || !realm || !clientId) {
 
 const keycloak = new Keycloak({ url, realm, clientId });
 
+// Next.js dev Strict Mode mounts client providers twice to detect unsafe effects.
+// The legacy @react-keycloak provider calls init() on every mount, while a
+// Keycloak instance only permits initialization once. Keep the initialization
+// promise for this browser module and share it across provider remounts.
+const initialize = keycloak.init.bind(keycloak);
+let initialization: ReturnType<typeof initialize> | undefined;
+keycloak.init = (...args) => {
+  initialization ??= initialize(...args);
+  return initialization;
+};
+
 export default keycloak;

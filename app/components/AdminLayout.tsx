@@ -10,6 +10,11 @@ import {
   MailOutlined,
   LogoutOutlined,
   TagsOutlined,
+  CreditCardOutlined,
+  SearchOutlined,
+  CloudServerOutlined,
+  AlertOutlined,
+  AuditOutlined,
 } from "@ant-design/icons";
 import { useKeycloak } from "@react-keycloak/web";
 import { useRouter, usePathname } from "next/navigation";
@@ -34,6 +39,11 @@ const menuItems = [
     label: "Dashboard",
   },
   {
+    key: "/admin/users",
+    icon: <TeamOutlined />,
+    label: "Users",
+  },
+  {
     key: "/admin/teachers",
     icon: <TeamOutlined />,
     label: "Teachers",
@@ -47,6 +57,31 @@ const menuItems = [
     key: "/admin/invitations",
     icon: <MailOutlined />,
     label: "Invitations",
+  },
+  {
+    key: "/admin/payment-catalog",
+    icon: <CreditCardOutlined />,
+    label: "Payment Catalog",
+  },
+  {
+    key: "/admin/payment-support",
+    icon: <SearchOutlined />,
+    label: "Payment Support",
+  },
+  {
+    key: "/admin/roadmap-storage",
+    icon: <CloudServerOutlined />,
+    label: "Roadmap & Storage",
+  },
+  {
+    key: "/admin/operations-jobs",
+    icon: <AlertOutlined />,
+    label: "Operations Jobs",
+  },
+  {
+    key: "/admin/operations-audit",
+    icon: <AuditOutlined />,
+    label: "Admin Audit",
   },
   {
     key: "/admin/roadmap-categories",
@@ -80,7 +115,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   };
 
   return (
-    <Layout style={{ minHeight: "100vh" }}>
+    <Layout className="admin-shell" style={{ minHeight: "100vh" }}>
       {/* Desktop Sidebar */}
       <Sider
         trigger={null}
@@ -172,7 +207,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </Button>
           </div>
         </Header>
-        <Content className="m-[24px] p-[24px] bg-white min-h-[280px]">
+        <Content className="m-[24px] p-[24px] min-h-[280px]">
           {children}
         </Content>
       </Layout>

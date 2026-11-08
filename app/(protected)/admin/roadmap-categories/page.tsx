@@ -161,7 +161,7 @@ export default function RoadmapCategoriesPage() {
 
   return (
     <PageContent title="Roadmap Category Management">
-      <Space direction="vertical" size="large" style={{ width: "100%" }}>
+      <Space orientation="vertical" size="large" style={{ width: "100%" }}>
         {/* Create form */}
         <Card
           title={
@@ -236,7 +236,7 @@ export default function RoadmapCategoriesPage() {
           editForm.resetFields();
         }}
         footer={null}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={editForm}
