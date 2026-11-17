@@ -15,6 +15,8 @@ import {
   CloudServerOutlined,
   AlertOutlined,
   AuditOutlined,
+  CommentOutlined,
+  FlagOutlined,
 } from "@ant-design/icons";
 import { useKeycloak } from "@react-keycloak/web";
 import { useRouter, usePathname } from "next/navigation";
@@ -82,6 +84,16 @@ const menuItems = [
     key: "/admin/operations-audit",
     icon: <AuditOutlined />,
     label: "Admin Audit",
+  },
+  {
+    key: "/admin/community-submissions",
+    icon: <CommentOutlined />,
+    label: "Community Review",
+  },
+  {
+    key: "/admin/community-reports",
+    icon: <FlagOutlined />,
+    label: "Community Reports",
   },
   {
     key: "/admin/roadmap-categories",
