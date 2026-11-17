@@ -88,12 +88,12 @@ const menuItems = [
   {
     key: "/admin/community-submissions",
     icon: <CommentOutlined />,
-    label: "Duyệt bài Community",
+    label: "Community Review",
   },
   {
     key: "/admin/community-reports",
     icon: <FlagOutlined />,
-    label: "Báo cáo Community",
+    label: "Community Reports",
   },
   {
     key: "/admin/roadmap-categories",
