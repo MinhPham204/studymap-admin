@@ -4,6 +4,7 @@ import { ApiResponse, PageResponse } from './profileUserService';
 
 export type InvitationRole = 'TEACHER' | 'STUDENT';
 export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
+export type InvitationEmailStatus = 'UNKNOWN' | 'QUEUED' | 'SENT' | 'FAILED';
 
 export interface Invitation {
   id: string;
@@ -12,6 +13,8 @@ export interface Invitation {
   status: InvitationStatus;
   expiresAt: string;
   createdAt: string;
+  emailDeliveryStatus?: InvitationEmailStatus | null;
+  emailDeliveryErrorCode?: string | null;
 }
 
 export interface InvititaionPageResult {
@@ -28,11 +31,40 @@ export interface InvitationResponse {
   status: InvitationStatus;
   expiresAt: string;
   createdAt: string;
+  emailDeliveryStatus?: InvitationEmailStatus | null;
+  emailDeliveryErrorCode?: string | null;
 }
 
 export interface CreateInvitationPayload {
   email: string;
   role: InvitationRole;
+}
+
+export interface BulkInvitationValidationRow {
+  rowNumber: number;
+  email: string;
+  role: string;
+}
+
+export interface BulkInvitationValidationResult {
+  rows: Array<{
+    rowNumber: number;
+    email: string;
+    role: string;
+    outcome: 'ELIGIBLE' | 'SKIPPED' | 'INVALID' | 'CONFLICT';
+    errorCode: string | null;
+    message: string;
+  }>;
+}
+
+export interface BulkInvitationDeliveryStatusResult {
+  rows: Array<{
+    invitationId: string;
+    status: InvitationStatus;
+    emailDeliveryStatus: InvitationEmailStatus;
+    emailDeliveryErrorCode: string | null;
+    expiresAt: string;
+  }>;
 }
 
 export const invitationRoleOptions: Array<{
@@ -165,6 +197,57 @@ export const invitationService = {
     const result = (await response.json()) as ApiResponse<InvitationResponse>;
 
     return result.result;
+  },
+
+  async validateBulk(rows: BulkInvitationValidationRow[]): Promise<BulkInvitationValidationResult> {
+    const header: HeadersInit = { 'Content-Type': 'application/json' };
+    if (!keycloak.authenticated) throw new Error('Authentication error. Please login again.');
+    try {
+      await keycloak.updateToken(30);
+      header.Authorization = `Bearer ${keycloak.token}`;
+    } catch {
+      throw new Error('Authentication error. Please login again.');
+    }
+    const response = await fetch(`${API_GATEWAY_BASE_URL}/profile/invitations/bulk/validate`, {
+      method: 'POST', headers: header, body: JSON.stringify({ rows }), cache: 'no-store',
+    });
+    const body = await response.json().catch(() => null) as ApiResponse<BulkInvitationValidationResult> | null;
+    if (!response.ok || !body?.result) throw new Error(body?.message || 'Could not validate this invitation list.');
+    return body.result;
+  },
+
+  async getBulkDeliveryStatus(invitationIds: string[]): Promise<BulkInvitationDeliveryStatusResult> {
+    const header: HeadersInit = { 'Content-Type': 'application/json' };
+    if (!keycloak.authenticated) throw new Error('Authentication error. Please login again.');
+    try {
+      await keycloak.updateToken(30);
+      header.Authorization = `Bearer ${keycloak.token}`;
+    } catch {
+      throw new Error('Authentication error. Please login again.');
+    }
+    const response = await fetch(`${API_GATEWAY_BASE_URL}/profile/invitations/bulk/delivery-status`, {
+      method: 'POST', headers: header, body: JSON.stringify({ invitationIds }), cache: 'no-store',
+    });
+    const body = await response.json().catch(() => null) as ApiResponse<BulkInvitationDeliveryStatusResult> | null;
+    if (!response.ok || !body?.result) throw new Error(body?.message || 'Could not refresh invitation delivery status.');
+    return body.result;
+  },
+
+  async retryEmail(id: string): Promise<InvitationResponse> {
+    const header: HeadersInit = { 'Content-Type': 'application/json' };
+    if (!keycloak.authenticated) throw new Error('Authentication error. Please login again.');
+    try {
+      await keycloak.updateToken(30);
+      header.Authorization = `Bearer ${keycloak.token}`;
+    } catch {
+      throw new Error('Authentication error. Please login again.');
+    }
+    const response = await fetch(`${API_GATEWAY_BASE_URL}/profile/invitations/${id}/retry-email`, {
+      method: 'POST', headers: header, cache: 'no-store',
+    });
+    if (!response.ok) throw await invitationError(response, 'Could not retry invitation email.');
+    const body = await response.json() as ApiResponse<InvitationResponse>;
+    return body.result;
   },
 
   async resendInvitation(id: string): Promise<InvitationResponse> {

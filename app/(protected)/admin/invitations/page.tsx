@@ -12,6 +12,7 @@ import {
   ReloadOutlined,
   StopOutlined,
   UserAddOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import {
   Alert,
@@ -29,6 +30,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { TablePaginationConfig } from "antd/es/table";
 import PageContent from "../../../components/PageContent";
+import ImportUsersDialog from "../../../components/ImportUsersDialog";
 
 interface InviteFormValues {
   fullName?: string;
@@ -64,6 +66,7 @@ export default function InvitationsPage() {
   const [pageSize, setPageSize] = useState(10);
   const [total, setTotal] = useState(0);
   const [listError, setListError] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
 
   const loadInvitations = useCallback(async (email = emailSearch, pageNumber = page) => {
     setLoading(true);
@@ -207,7 +210,7 @@ export default function InvitationsPage() {
   return (
     <PageContent title="Invitation Management">
       <Space orientation="vertical" size="large" style={{ width: "100%" }}>
-        <Card title="Invite a new member">
+        <Card title="Invite a new member" extra={<Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>Import Users</Button>}>
           <Form form={form} layout="vertical" onFinish={handleInvite}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Form.Item
@@ -293,6 +296,7 @@ export default function InvitationsPage() {
           />
         </Card>
       </Space>
+      <ImportUsersDialog open={importOpen} onClose={() => setImportOpen(false)} onCompleted={() => loadInvitations(emailSearch, page)} />
     </PageContent>
   );
 }
