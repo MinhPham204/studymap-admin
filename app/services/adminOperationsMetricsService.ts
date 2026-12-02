@@ -23,17 +23,17 @@ export interface PaymentMetrics {
 interface Envelope<T> { code: number; result?: T; data?: T; message?: string; }
 
 async function get<T>(service: 'profile' | 'roadmap' | 'storage' | 'payment', path: string): Promise<T> {
-  if (!keycloak.authenticated) throw new Error('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');
-  try { await keycloak.updateToken(30); } catch { throw new Error('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'); }
+  if (!keycloak.authenticated) throw new Error('Your admin session has expired. Please sign in again.');
+  try { await keycloak.updateToken(30); } catch { throw new Error('Your admin session has expired. Please sign in again.'); }
   const response = await fetch(`${API_GATEWAY_BASE_URL}/${service}${path}`, {
     headers: { Authorization: `Bearer ${keycloak.token}` }, cache: 'no-store',
   });
   const body = await response.json().catch(() => null) as Envelope<T> | null;
   const value = body?.result ?? body?.data;
   if (!response.ok || ![1000, 2000].includes(body?.code ?? -1) || value === undefined) {
-    throw new Error(response.status === 403 ? 'Tài khoản hiện tại không có quyền xem chỉ số này.'
-      : response.status === 401 ? 'Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'
-        : body?.message || `${service} service không phản hồi.`);
+    throw new Error(response.status === 403 ? 'You do not have permission to view these metrics.'
+      : response.status === 401 ? 'Your admin session has expired. Please sign in again.'
+        : body?.message || `${service} service is not responding.`);
   }
   return value;
 }

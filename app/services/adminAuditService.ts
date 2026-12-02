@@ -17,8 +17,8 @@ export interface AdminAuditFilters {
 
 export const adminAuditService = {
   async search(filters: AdminAuditFilters): Promise<AdminAuditPage> {
-    if (!keycloak.authenticated) throw new Error('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');
-    try { await keycloak.updateToken(30); } catch { throw new Error('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'); }
+    if (!keycloak.authenticated) throw new Error('Your admin session has expired. Please sign in again.');
+    try { await keycloak.updateToken(30); } catch { throw new Error('Your admin session has expired. Please sign in again.'); }
     const query = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => { if (value !== undefined && value !== '') query.set(key, String(value)); });
     const response = await fetch(`${API_GATEWAY_BASE_URL}/profile/admin/operations/audit?${query}`, {
@@ -26,7 +26,7 @@ export const adminAuditService = {
     });
     const body = await response.json().catch(() => null) as Envelope<AdminAuditPage> | null;
     if (!response.ok || ![1000, 2000].includes(body?.code ?? -1) || !body?.result) {
-      throw new Error(response.status === 403 ? 'Tài khoản hiện tại không có quyền xem audit.' : body?.message || 'Không thể tải audit.');
+      throw new Error(response.status === 403 ? 'You do not have permission to view the audit log.' : body?.message || 'Could not load the audit log.');
     }
     return body.result;
   },
