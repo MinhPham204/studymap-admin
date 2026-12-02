@@ -3,5 +3,5 @@
 import AdminUsersTable from '@/app/components/AdminUsersTable';
 
 export default function StudentsPage() {
-  return <AdminUsersTable role="STUDENT" title="Học viên" />;
+  return <AdminUsersTable role="STUDENT" title="Students" />;
 }

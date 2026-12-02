@@ -1,6 +1,6 @@
-# MeMap Admin Frontend
+# StudyMap Admin Frontend
 
-Admin application for MeMap: teacher/student lookup, invitations, roadmap categories, teacher roadmaps, and file oversight. The current source uses **Next.js App Router**, **React 18.3.1**, TypeScript 5, Ant Design 6, Tailwind CSS 4, and `keycloak-js` through `@react-keycloak/web`.
+Admin application for StudyMap: teacher/student lookup, invitations, roadmap categories, teacher roadmaps, and file oversight. The current source uses **Next.js App Router**, **React 18.3.1**, TypeScript 5, Ant Design 6, Tailwind CSS 4, and `keycloak-js` through `@react-keycloak/web`.
 
 `package.json` requests Next `^16.2.0-canary.100`; the npm lockfile currently resolves Next 16.4.0. The dependency range and lockfile resolution are different facts. Dev and production scripts both listen on **4000**. This README was checked against workspace source on 2026-10-22.
 

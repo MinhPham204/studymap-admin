@@ -96,9 +96,9 @@ export class PaymentSupportRequestError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  if (!keycloak.authenticated) throw new PaymentSupportRequestError('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');
+  if (!keycloak.authenticated) throw new PaymentSupportRequestError('Your admin session has expired. Please sign in again.');
   try { await keycloak.updateToken(30); }
-  catch { throw new PaymentSupportRequestError('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'); }
+  catch { throw new PaymentSupportRequestError('Your admin session has expired. Please sign in again.'); }
   let response: Response;
   try {
     response = await fetch(`${API_GATEWAY_BASE_URL}/payment/api/v1/admin/payment-support${path}`, {
@@ -106,12 +106,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { Authorization: `Bearer ${keycloak.token}`, 'Content-Type': 'application/json', ...init?.headers },
       cache: 'no-store',
     });
-  } catch { throw new PaymentSupportRequestError('Payment service không phản hồi. Vui lòng thử lại.'); }
+  } catch { throw new PaymentSupportRequestError('The payment service is not responding. Please try again.'); }
   const payload = await response.json().catch(() => null) as ApiResponse<T> | null;
   if (!response.ok || payload?.code !== 1000 || payload.data === undefined) {
-    const message = response.status === 401 ? 'Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'
-      : response.status === 403 ? 'Tài khoản hiện tại không có quyền hỗ trợ thanh toán.'
-        : payload?.message || 'Không thể hoàn tất yêu cầu hỗ trợ thanh toán.';
+    const message = response.status === 401 ? 'Your admin session has expired. Please sign in again.'
+      : response.status === 403 ? 'You do not have permission to access payment support.'
+        : payload?.message || 'Could not complete the payment support request.';
     throw new PaymentSupportRequestError(message, response.status);
   }
   return payload.data;

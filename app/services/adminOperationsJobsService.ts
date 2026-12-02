@@ -12,12 +12,12 @@ export interface AdminJobPage {
 interface Envelope<T> { code: number; result?: T; message?: string; }
 
 async function request(path: string): Promise<AdminJobPage> {
-  if (!keycloak.authenticated) throw new Error('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');
-  try { await keycloak.updateToken(30); } catch { throw new Error('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'); }
+  if (!keycloak.authenticated) throw new Error('Your admin session has expired. Please sign in again.');
+  try { await keycloak.updateToken(30); } catch { throw new Error('Your admin session has expired. Please sign in again.'); }
   const response = await fetch(`${API_GATEWAY_BASE_URL}${path}`, { headers: { Authorization: `Bearer ${keycloak.token}` }, cache: 'no-store' });
   const body = await response.json().catch(() => null) as Envelope<AdminJobPage> | null;
   if (!response.ok || ![1000, 2000].includes(body?.code ?? -1) || !body?.result)
-    throw new Error(response.status === 403 ? 'Tài khoản không có quyền xem lịch sử tác vụ.' : body?.message || 'Không thể tải tác vụ lỗi.');
+    throw new Error(response.status === 403 ? 'You do not have permission to view job history.' : body?.message || 'Could not load failed jobs.');
   return body.result;
 }
 export const adminOperationsJobsService = {
