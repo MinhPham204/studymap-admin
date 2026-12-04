@@ -27,6 +27,53 @@ body {
   font-family: var(--font-dm-sans), "DM Sans", sans-serif;
 }
 
+@keyframes study-map-admin-fade-through {
+  from { opacity: 0; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes study-map-admin-modal-origin {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.admin-route-transition {
+  animation: study-map-admin-fade-through 220ms ease-out both;
+}
+
+.ant-modal-wrap:not(.ant-modal-wrap-hidden) .ant-modal {
+  transform-origin: var(--dialog-origin, 50% 50%);
+  animation: study-map-admin-modal-origin 200ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.ant-card {
+  box-shadow: 0 2px 8px rgb(15 23 42 / .06);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ant-card:hover {
+  border-color: #c5e6f6;
+  box-shadow: 0 8px 20px rgb(15 59 88 / .1);
+}
+
+.ant-btn:not(:disabled),
+.ant-menu-item,
+.ant-select-selector {
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-route-transition,
+  .ant-modal-wrap:not(.ant-modal-wrap-hidden) .ant-modal,
+  .ant-card,
+  .ant-btn:not(:disabled),
+  .ant-menu-item,
+  .ant-select-selector {
+    animation: none;
+    transition: none;
+  }
+}
+
 .admin-shell,
 .admin-shell .ant-layout { background: var(--admin-background); }
 .admin-shell .ant-layout-content { background: transparent; }
