@@ -11,8 +11,8 @@ import type { AdminFileHealth, AdminRoadmapMetadata, AdminStorageUsageRow } from
 const { Text, Title, Paragraph } = Typography;
 type ViewTab = 'roadmaps' | 'storage';
 const PAGE_SIZE = 20;
-const bytes = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
-const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
+const bytes = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 function formatBytes(value: number) {
   if (value >= 1_073_741_824) return `${bytes.format(value / 1_073_741_824)} GB`;
   if (value >= 1_048_576) return `${bytes.format(value / 1_048_576)} MB`;
@@ -51,7 +51,7 @@ export default function AdminRoadmapStoragePage() {
         updatedFrom: updatedFrom ? new Date(updatedFrom).toISOString() : undefined,
         updatedTo: updatedTo ? new Date(updatedTo).toISOString() : undefined, page: nextPage, size: PAGE_SIZE });
       setRoadmapRows(result.content); setRoadmapTotal(result.totalElements); setPage(nextPage);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không thể tải roadmap.'); setRoadmapRows([]); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load roadmaps.'); setRoadmapRows([]); }
     finally { setLoading(false); }
   }
 
@@ -63,7 +63,7 @@ export default function AdminRoadmapStoragePage() {
         page: nextPage, size: PAGE_SIZE });
       setUsageRows(result.content); setUsageSummary({ used: result.totalUsedBytes, quota: result.totalQuotaBytes,
         fileCount: result.totalFileCount, unknown: result.quotaUnknownRows, total: result.totalElements }); setPage(nextPage);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không thể tải hạn mức.'); setUsageRows([]); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load quotas.'); setUsageRows([]); }
     finally { setLoading(false); }
   }
 
@@ -75,7 +75,7 @@ export default function AdminRoadmapStoragePage() {
         roadmapId: storageRoadmapId.trim() || undefined, limit: 50 });
       setFileRows((current) => append ? [...current, ...result.content] : result.content);
       setCursor(result.nextCursor); setHasMoreFiles(result.hasMore);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không thể quét tình trạng file.'); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not scan file health.'); }
     finally { setScanning(false); }
   }
 
@@ -95,7 +95,7 @@ export default function AdminRoadmapStoragePage() {
             unknown: result.quotaUnknownRows, total: result.totalElements }); setPage(0); }
         }
         if (!cancelled) setError('');
-      } catch (cause) { if (!cancelled) setError(cause instanceof Error ? cause.message : 'Không thể tải dữ liệu vận hành.'); }
+      } catch (cause) { if (!cancelled) setError(cause instanceof Error ? cause.message : 'Could not load operations data.'); }
       finally { if (!cancelled) setLoading(false); }
     };
     void Promise.resolve().then(loadInitial);
@@ -103,31 +103,31 @@ export default function AdminRoadmapStoragePage() {
   }, [tab, searchParams]);
 
   const roadmapColumns = useMemo<ColumnsType<AdminRoadmapMetadata>>(() => [
-    { title: 'Roadmap', dataIndex: 'name', render: (name: string, row) => <Space orientation="vertical" size={1}><Text strong>{name || 'Chưa đặt tên'}</Text><Text type="secondary" className="ops-id">{row.roadmapId}</Text></Space>, width: 230 },
-    { title: 'Chủ sở hữu', dataIndex: 'ownerId', ellipsis: true },
-    { title: 'Phạm vi', dataIndex: 'visibility', render: (value: string) => <Tag color={value === 'PUBLIC' ? 'green' : 'blue'}>{value}</Tag>, width: 105 },
-    { title: 'Phiên bản', key: 'versions', render: (_, row) => <Space wrap>{row.hasDraft && <Tag color="gold">Draft</Tag>}{row.hasPublished && <Tag color="green">Published</Tag>}{!row.hasDraft && !row.hasPublished && <Tag>Chưa xuất bản</Tag>}</Space>, width: 150 },
-    { title: 'Tài nguyên Draft', dataIndex: 'draftResourceCount', align: 'right', width: 125 },
-    { title: 'Tài nguyên Published', dataIndex: 'publishedResourceCount', align: 'right', width: 145 },
-    { title: 'Cập nhật', dataIndex: 'updatedAt', render: formatDate, width: 155 },
+    { title: 'Roadmap', dataIndex: 'name', render: (name: string, row) => <Space orientation="vertical" size={1}><Text strong>{name || 'Untitled'}</Text><Text type="secondary" className="ops-id">{row.roadmapId}</Text></Space>, width: 230 },
+    { title: 'Owner', dataIndex: 'ownerId', ellipsis: true },
+    { title: 'Visibility', dataIndex: 'visibility', render: (value: string) => <Tag color={value === 'PUBLIC' ? 'green' : 'blue'}>{value}</Tag>, width: 105 },
+    { title: 'Version', key: 'versions', render: (_, row) => <Space wrap>{row.hasDraft && <Tag color="gold">Draft</Tag>}{row.hasPublished && <Tag color="green">Published</Tag>}{!row.hasDraft && !row.hasPublished && <Tag>Unpublished</Tag>}</Space>, width: 150 },
+    { title: 'Draft Resources', dataIndex: 'draftResourceCount', align: 'right', width: 125 },
+    { title: 'Published Resources', dataIndex: 'publishedResourceCount', align: 'right', width: 145 },
+    { title: 'Updated', dataIndex: 'updatedAt', render: formatDate, width: 155 },
   ], []);
 
   const usageColumns = useMemo<ColumnsType<AdminStorageUsageRow>>(() => [
     { title: 'Roadmap', dataIndex: 'roadmapId', render: (value: string, row) => <Space orientation="vertical" size={1}><Text strong>{value}</Text><Text type="secondary" className="ops-id">{row.ownerId}</Text></Space>, width: 210 },
-    { title: 'Đã dùng', dataIndex: 'usedBytes', render: (value: number, row) => <Space orientation="vertical" size={3} className="ops-usage-value"><Text strong>{formatBytes(value)}</Text><Progress percent={row.quotaKnown && row.quotaBytes ? Math.min(100, Math.round(value / row.quotaBytes * 100)) : 0} showInfo={false} size="small" strokeColor={value >= (row.quotaBytes ?? Infinity) ? '#ef4444' : '#0ea5e9'} /></Space>, width: 150 },
-    { title: 'Hạn mức', dataIndex: 'quotaBytes', render: (value: number | null, row) => row.quotaKnown ? formatBytes(value ?? 0) : <Tag color="gold">Chưa xác định</Tag>, width: 125 },
+    { title: 'Used', dataIndex: 'usedBytes', render: (value: number, row) => <Space orientation="vertical" size={3} className="ops-usage-value"><Text strong>{formatBytes(value)}</Text><Progress percent={row.quotaKnown && row.quotaBytes ? Math.min(100, Math.round(value / row.quotaBytes * 100)) : 0} showInfo={false} size="small" strokeColor={value >= (row.quotaBytes ?? Infinity) ? '#ef4444' : '#0ea5e9'} /></Space>, width: 150 },
+    { title: 'Quota', dataIndex: 'quotaBytes', render: (value: number | null, row) => row.quotaKnown ? formatBytes(value ?? 0) : <Tag color="gold">Unknown</Tag>, width: 125 },
     { title: 'File', dataIndex: 'fileCount', align: 'right', width: 85 },
-    { title: 'Cập nhật', dataIndex: 'updatedAt', render: formatDate, width: 155 },
+    { title: 'Updated', dataIndex: 'updatedAt', render: formatDate, width: 155 },
   ], []);
 
   const fileColumns = useMemo<ColumnsType<AdminFileHealth>>(() => [
     { title: 'File ID', dataIndex: 'fileId', ellipsis: true, render: (value: string) => <Text code>{value}</Text> },
     { title: 'Owner', dataIndex: 'ownerId', ellipsis: true },
     { title: 'Roadmap', dataIndex: 'roadmapId', render: (value: string | null) => value || '—', ellipsis: true },
-    { title: 'Dung lượng', dataIndex: 'sizeBytes', align: 'right', render: formatBytes, width: 115 },
+    { title: 'Size', dataIndex: 'sizeBytes', align: 'right', render: formatBytes, width: 115 },
     { title: 'Object', dataIndex: 'objectStatus', render: (value: string) => <Tag color={value === 'PRESENT' ? 'green' : value === 'MISSING' ? 'red' : 'gold'}>{value}</Tag>, width: 110 },
-    { title: 'Tham chiếu', dataIndex: 'referenceStatus', render: (value: string) => <Tag color={value === 'REFERENCED' ? 'blue' : value === 'ORPHAN_CANDIDATE' ? 'volcano' : 'gold'}>{value}</Tag>, width: 150 },
-    { title: 'Tạo lúc', dataIndex: 'createdAt', render: formatDate, width: 150 },
+    { title: 'Reference Status', dataIndex: 'referenceStatus', render: (value: string) => <Tag color={value === 'REFERENCED' ? 'blue' : value === 'ORPHAN_CANDIDATE' ? 'volcano' : 'gold'}>{value}</Tag>, width: 150 },
+    { title: 'Created At', dataIndex: 'createdAt', render: formatDate, width: 150 },
   ], []);
 
   return (
@@ -135,15 +135,15 @@ export default function AdminRoadmapStoragePage() {
       <section className="ops-hero">
         <div className="ops-hero__copy">
           <Space><Tag color="blue">PLATFORM OPERATIONS</Tag><Text type="secondary">Metadata · Quota · Health</Text></Space>
-          <Title level={2}>Roadmap & lưu trữ</Title>
-          <Paragraph>Tra cứu phạm vi và phiên bản roadmap cùng tình trạng dung lượng. Nội dung riêng tư, file và node không được mở từ màn hình này.</Paragraph>
-          <Space wrap className="ops-hero__signals"><span><SafetyCertificateOutlined /> Metadata được giới hạn</span><span><DatabaseOutlined /> Nguồn dữ liệu theo service</span><span><GlobalOutlined /> Quét chỉ đọc</span></Space>
+          <Title level={2}>Roadmaps & Storage</Title>
+          <Paragraph>Review roadmap visibility, versions, and storage usage. This page provides metadata and usage figures only.</Paragraph>
+          <Space wrap className="ops-hero__signals"><span><SafetyCertificateOutlined /> Limited metadata</span><span><DatabaseOutlined /> Service-owned data sources</span><span><GlobalOutlined /> Read-only scan</span></Space>
         </div><div className="ops-hero__stamp"><CloudServerOutlined /></div>
       </section>
 
       <Card className="ops-workspace" variant="borderless">
-        <div className="ops-heading"><div><Text className="ops-eyebrow">ADMIN OVERSIGHT</Text><Title level={4}>Không gian vận hành</Title></div>
-          <Button icon={<ReloadOutlined />} loading={loading} onClick={() => tab === 'roadmaps' ? void loadRoadmaps(page) : void loadUsage(page)}>Tải lại</Button></div>
+        <div className="ops-heading"><div><Text className="ops-eyebrow">ADMIN OVERSIGHT</Text><Title level={4}>Operations Workspace</Title></div>
+          <Button icon={<ReloadOutlined />} loading={loading} onClick={() => tab === 'roadmaps' ? void loadRoadmaps(page) : void loadUsage(page)}>Reload</Button></div>
         <Segmented block value={tab} onChange={(value) => { setTab(value as ViewTab); setPage(0); }} options={[
           { value: 'roadmaps', label: <span><GlobalOutlined /> Roadmap metadata</span> },
           { value: 'storage', label: <span><DatabaseOutlined /> Storage & quota</span> },
@@ -152,44 +152,44 @@ export default function AdminRoadmapStoragePage() {
           <Input allowClear value={ownerId} onChange={(event) => setOwnerId(event.target.value)} onPressEnter={() => tab === 'roadmaps' ? void loadRoadmaps(0) : void loadUsage(0)} placeholder="Owner ID" aria-label="Owner ID" />
           {tab === 'storage' && <Input allowClear value={storageRoadmapId} onChange={(event) => setStorageRoadmapId(event.target.value)} onPressEnter={() => void loadUsage(0)} placeholder="Roadmap ID" aria-label="Roadmap ID" />}
           {tab === 'roadmaps' ? <>
-            <Input allowClear value={search} onChange={(event) => setSearch(event.target.value)} onPressEnter={() => void loadRoadmaps(0)} placeholder="Tên roadmap hoặc owner" aria-label="Tìm roadmap" />
-            <Select allowClear value={visibility || undefined} onChange={(value) => setVisibility(value || '')} placeholder="Mọi phạm vi" options={[{ value: 'PUBLIC', label: 'Công khai' }, { value: 'PRIVATE', label: 'Riêng tư / nhóm' }, { value: 'GROUP', label: 'Nhóm' }, { value: 'ALL', label: 'Mọi người dùng' }]} />
-            <Select allowClear value={state || undefined} onChange={(value) => setState(value || '')} placeholder="Draft hoặc Published" options={[{ value: 'DRAFT', label: 'Có Draft' }, { value: 'PUBLISHED', label: 'Có Published' }]} />
-            <Input type="datetime-local" value={updatedFrom} onChange={(event) => setUpdatedFrom(event.target.value)} aria-label="Cập nhật từ" />
-            <Input type="datetime-local" value={updatedTo} onChange={(event) => setUpdatedTo(event.target.value)} aria-label="Cập nhật đến" />
+            <Input allowClear value={search} onChange={(event) => setSearch(event.target.value)} onPressEnter={() => void loadRoadmaps(0)} placeholder="Roadmap name or owner" aria-label="Search roadmaps" />
+            <Select allowClear value={visibility || undefined} onChange={(value) => setVisibility(value || '')} placeholder="All visibility levels" options={[{ value: 'PUBLIC', label: 'Public' }, { value: 'PRIVATE', label: 'Private / Group' }, { value: 'GROUP', label: 'Group' }, { value: 'ALL', label: 'All users' }]} />
+            <Select allowClear value={state || undefined} onChange={(value) => setState(value || '')} placeholder="Draft or Published" options={[{ value: 'DRAFT', label: 'Has Draft' }, { value: 'PUBLISHED', label: 'Has Published' }]} />
+            <Input type="datetime-local" value={updatedFrom} onChange={(event) => setUpdatedFrom(event.target.value)} aria-label="Updated from" />
+            <Input type="datetime-local" value={updatedTo} onChange={(event) => setUpdatedTo(event.target.value)} aria-label="Updated through" />
           </> : null}
-          <Button type="primary" icon={<FileSearchOutlined />} loading={loading} onClick={() => tab === 'roadmaps' ? void loadRoadmaps(0) : void loadUsage(0)}>Tra cứu</Button>
+          <Button type="primary" icon={<FileSearchOutlined />} loading={loading} onClick={() => tab === 'roadmaps' ? void loadRoadmaps(0) : void loadUsage(0)}>Search</Button>
         </div>
 
-        {error && <Alert type="error" showIcon title={error} action={<Button size="small" onClick={() => tab === 'roadmaps' ? void loadRoadmaps(page) : void loadUsage(page)}>Thử lại</Button>} className="ops-alert" />}
+        {error && <Alert type="error" showIcon title={error} action={<Button size="small" onClick={() => tab === 'roadmaps' ? void loadRoadmaps(page) : void loadUsage(page)}>Retry</Button>} className="ops-alert" />}
 
         {tab === 'roadmaps' ? <>
-          <div className="ops-result-heading"><div><Text className="ops-eyebrow">ROADMAP INDEX</Text><Title level={5}>Thông tin tổng quan</Title></div><Tag color="geekblue">{roadmapTotal} roadmap</Tag></div>
+          <div className="ops-result-heading"><div><Text className="ops-eyebrow">ROADMAP INDEX</Text><Title level={5}>Roadmap Overview</Title></div><Tag color="geekblue">Roadmaps: {roadmapTotal}</Tag></div>
           <Table<AdminRoadmapMetadata> rowKey="roadmapId" size="middle" columns={roadmapColumns} dataSource={roadmapRows} loading={loading} scroll={{ x: 980 }}
-            locale={{ emptyText: 'Chưa có kết quả. Tải lại để đọc danh sách metadata.' }}
+            locale={{ emptyText: 'No results. Reload to fetch roadmap metadata.' }}
             pagination={{ current: page + 1, pageSize: PAGE_SIZE, total: roadmapTotal, showSizeChanger: false,
               showTotal: (total, range) => `${range[0]}–${range[1]} / ${total}`, onChange: (next) => void loadRoadmaps(next - 1) }} />
-          <Text type="secondary" className="ops-footnote">Danh sách chỉ có owner, phạm vi, trạng thái phiên bản, mốc cập nhật và số lượng tài nguyên. Không có thao tác mở node, file hoặc nội dung private.</Text>
+          <Text type="secondary" className="ops-footnote">The list shows the owner, visibility, version status, last update, and resource counts.</Text>
         </> : <>
           <Row gutter={[12, 12]} className="ops-stats-row">
-            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Dung lượng ghi nhận" value={formatBytes(usageSummary.used)} prefix={<DatabaseOutlined />} /></Card></Col>
-            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Tổng hạn mức đã biết" value={formatBytes(usageSummary.quota)} /></Card></Col>
-            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Roadmap có quota" value={usageSummary.total} /></Card></Col>
-            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Quota chưa xác định" value={usageSummary.unknown} /></Card></Col>
+            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Recorded Storage Usage" value={formatBytes(usageSummary.used)} prefix={<DatabaseOutlined />} /></Card></Col>
+            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Total Known Quota" value={formatBytes(usageSummary.quota)} /></Card></Col>
+            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Roadmaps with Quotas" value={usageSummary.total} /></Card></Col>
+            <Col xs={24} sm={12} xl={6}><Card className="ops-stat-card"><Statistic title="Unknown Quotas" value={usageSummary.unknown} /></Card></Col>
           </Row>
-          <div className="ops-result-heading"><div><Text className="ops-eyebrow">QUOTA LEDGER</Text><Title level={5}>Dung lượng theo roadmap</Title></div><Tag>{bytes.format(usageSummary.fileCount)} file theo counter</Tag></div>
+          <div className="ops-result-heading"><div><Text className="ops-eyebrow">QUOTA LEDGER</Text><Title level={5}>Storage by Roadmap</Title></div><Tag>Tracked files: {bytes.format(usageSummary.fileCount)}</Tag></div>
           <Table<AdminStorageUsageRow> rowKey="roadmapId" size="middle" columns={usageColumns} dataSource={usageRows} loading={loading} scroll={{ x: 760 }}
-            locale={{ emptyText: 'Chưa có dữ liệu hạn mức.' }}
+            locale={{ emptyText: 'No quota data.' }}
             pagination={{ current: page + 1, pageSize: PAGE_SIZE, total: usageSummary.total, showSizeChanger: false,
               showTotal: (total, range) => `${range[0]}–${range[1]} / ${total}`, onChange: (next) => void loadUsage(next - 1) }} />
-          <div className="ops-scan-heading"><div><Text className="ops-eyebrow">REFERENCE HEALTH</Text><Title level={5}>Quét tình trạng file</Title><Text type="secondary">Các trạng thái là gợi ý điều tra; hệ thống không xóa object hoặc metadata.</Text></div>
-            <Button icon={<FileSearchOutlined />} loading={scanning} onClick={() => void scanFiles(null, false)}>Quét lô đầu</Button></div>
+          <div className="ops-scan-heading"><div><Text className="ops-eyebrow">REFERENCE HEALTH</Text><Title level={5}>File Health Scan</Title><Text type="secondary">Scan results flag files for investigation. The scan leaves objects and metadata intact.</Text></div>
+            <Button icon={<FileSearchOutlined />} loading={scanning} onClick={() => void scanFiles(null, false)}>Scan First Batch</Button></div>
           <Table<AdminFileHealth> rowKey="fileId" size="small" columns={fileColumns} dataSource={fileRows} loading={scanning} scroll={{ x: 850 }} pagination={false}
-            locale={{ emptyText: 'Chưa quét file.' }} />
-          {hasMoreFiles && <div className="ops-scan-more"><Text type="secondary">Đã kiểm tra {fileRows.length} mục · dùng cursor để tiếp tục</Text>
-            <Button loading={scanning} onClick={() => void scanFiles(cursor, true)}>Quét lô tiếp theo</Button></div>}
-          {fileRows.length > 0 && !hasMoreFiles && <Text type="secondary" className="ops-footnote">Đã đến cuối phạm vi quét hiện tại.</Text>}
-          {usageSummary.unknown > 0 && <Alert type="warning" showIcon title="Một số roadmap chưa có quota đã lưu" description="Các hàng này được giữ trạng thái chưa xác định; tổng hạn mức không suy diễn thành 0 cho từng roadmap." className="ops-alert" />}
+            locale={{ emptyText: 'No files scanned yet.' }} />
+          {hasMoreFiles && <div className="ops-scan-more"><Text type="secondary">Scanned {fileRows.length} items · use the cursor to continue</Text>
+            <Button loading={scanning} onClick={() => void scanFiles(cursor, true)}>Scan Next Batch</Button></div>}
+          {fileRows.length > 0 && !hasMoreFiles && <Text type="secondary" className="ops-footnote">End of the current scan.</Text>}
+          {usageSummary.unknown > 0 && <Alert type="warning" showIcon title="Some roadmaps have no recorded quota" description="Those quotas remain unknown and are excluded from the known quota total." className="ops-alert" />}
         </>}
       </Card>
     </main>

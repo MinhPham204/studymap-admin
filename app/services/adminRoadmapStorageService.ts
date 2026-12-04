@@ -63,21 +63,21 @@ export class RoadmapStorageAdminError extends Error {
 }
 
 async function request<T>(service: 'roadmap' | 'storage', path: string): Promise<T> {
-  if (!keycloak.authenticated) throw new RoadmapStorageAdminError('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');
+  if (!keycloak.authenticated) throw new RoadmapStorageAdminError('Your admin session has expired. Please sign in again.');
   try { await keycloak.updateToken(30); }
-  catch { throw new RoadmapStorageAdminError('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'); }
+  catch { throw new RoadmapStorageAdminError('Your admin session has expired. Please sign in again.'); }
   let response: Response;
   try {
     response = await fetch(`${API_GATEWAY_BASE_URL}/${service}${path}`, {
       headers: { Authorization: `Bearer ${keycloak.token}` }, cache: 'no-store',
     });
-  } catch { throw new RoadmapStorageAdminError(`${service} service không phản hồi. Vui lòng thử lại.`); }
+  } catch { throw new RoadmapStorageAdminError(`${service} service is not responding. Please try again.`); }
   const payload = await response.json().catch(() => null) as ApiResponse<T> | null;
   if (!response.ok || payload?.code !== 1000 || payload.result === undefined) {
     throw new RoadmapStorageAdminError(response.status === 403
-      ? 'Tài khoản hiện tại không có quyền xem dữ liệu vận hành này.'
-      : response.status === 401 ? 'Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.'
-        : payload?.message || 'Không thể tải dữ liệu vận hành.', response.status);
+      ? 'You do not have permission to view this operations data.'
+      : response.status === 401 ? 'Your admin session has expired. Please sign in again.'
+        : payload?.message || 'Could not load operations data.', response.status);
   }
   return payload.result;
 }

@@ -73,17 +73,17 @@ const menuItems = [
   {
     key: "/admin/roadmap-storage",
     icon: <CloudServerOutlined />,
-    label: "Roadmap & Storage",
+    label: "Roadmaps & Storage",
   },
   {
     key: "/admin/operations-jobs",
     icon: <AlertOutlined />,
-    label: "Operations Jobs",
+    label: "Background Jobs",
   },
   {
     key: "/admin/operations-audit",
     icon: <AuditOutlined />,
-    label: "Admin Audit",
+    label: "Admin Audit Log",
   },
   {
     key: "/admin/community-submissions",

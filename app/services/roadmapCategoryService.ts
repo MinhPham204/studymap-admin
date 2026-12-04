@@ -6,11 +6,20 @@ export interface RoadmapCategory {
   id: string;
   name: string;
   description: string;
+  groupId?: string | null;
+  groupName?: string | null;
+}
+
+export interface RoadmapCategoryGroup {
+  id: string;
+  name: string;
+  categoryCount: number;
 }
 
 export interface CreateRoadmapCategoryPayload {
   name: string;
   description: string;
+  groupId: string;
 }
 
 const buildHeaders = async (): Promise<HeadersInit> => {
@@ -32,8 +41,35 @@ const buildHeaders = async (): Promise<HeadersInit> => {
 };
 
 const BASE = `${API_GATEWAY_BASE_URL}/roadmap/api/roadmap-category`;
+const GROUPS = `${BASE}/groups`;
+export const UNGROUPED_CATEGORY_ID = '__ungrouped__';
 
 export const roadmapCategoryService = {
+  async getGroups(): Promise<RoadmapCategoryGroup[]> {
+    const response = await fetch(GROUPS, {
+      headers: await buildHeaders(),
+      cache: 'no-store',
+    });
+    const data: ApiResponse<RoadmapCategoryGroup[]> | null = await response.json().catch(() => null);
+    if (!response.ok || !Array.isArray(data?.result)) {
+      throw new Error(data?.message || 'Failed to load category groups.');
+    }
+    return data.result;
+  },
+
+  async createGroup(name: string): Promise<RoadmapCategoryGroup> {
+    const response = await fetch(GROUPS, {
+      method: 'POST',
+      headers: await buildHeaders(),
+      body: JSON.stringify({ name }),
+    });
+    const data: ApiResponse<RoadmapCategoryGroup> | null = await response.json().catch(() => null);
+    if (!response.ok || !data?.result?.id) {
+      throw new Error(data?.message || 'Failed to create category group.');
+    }
+    return data.result;
+  },
+
   async getAll(search?: string): Promise<RoadmapCategory[]> {
     const headers = await buildHeaders();
     const url = new URL(BASE);
