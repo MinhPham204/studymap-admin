@@ -30,7 +30,7 @@ These are browser-facing values, not container DNS names or confidential client 
 
 `VITE_MEMAP_BACKEND_API` is passed by older Docker/Next configuration, but the active service modules use `API_GATEWAY_BASE_URL` above. Restart after environment changes; public Next variables are embedded during build, so rebuild deployed assets when changing them.
 
-Start the backend/Keycloak using the [StudyMap setup guide](https://github.com/MinhPham204/StudyMap#readme). Root Compose does not launch this frontend. Local demo administrator: `admin.dev`, password `DevPassword123!`, when using the imported development realm.
+Start the backend/Keycloak using the [StudyMap setup guide](https://github.com/MinhPham204/studymap-platform#readme). Root Compose does not launch this frontend. Local demo administrator: `admin.dev`, password `DevPassword123!`, when using the imported development realm.
 
 ## Routes and project layout
 
@@ -105,4 +105,4 @@ The backend is not provisioned by this Compose file. Keep public URLs reachable 
 
 [notify-studymap.yml](.github/workflows/notify-studymap.yml) sends `memap-admin-frontend-main-updated` on pushes to `main` or manual runs when `STUDYMAP_DISPATCH_TOKEN` is configured. Missing credentials warn and skip sending.
 
-StudyMap's published updater resolves this repository's latest `main`, updates the submodule pointer on its default branch, and also supports 15-minute scheduled checks/manual runs. [Admin frontend main](https://github.com/MinhPham204/memap-admin-frontend/tree/main) opens the branch directly.
+StudyMap's published updater resolves this repository's latest `main`, updates the submodule pointer on its default branch, and also supports 15-minute scheduled checks/manual runs. [Admin frontend main](https://github.com/MinhPham204/studymap-admin/tree/main) opens the branch directly.

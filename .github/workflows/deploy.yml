@@ -1,8 +1,8 @@
 name: Build & Deploy Docker
 
 on:
-  push:
-    branches: ["main"]
+  # Manual only in this public mirror; the team repositories run it on push to main.
+  workflow_dispatch:
 
 jobs:
   deploy:
