@@ -8,6 +8,7 @@ export interface AdminRoadmapMetadata {
   visibility: 'PUBLIC' | 'GROUP' | 'ALL';
   hasDraft: boolean;
   hasPublished: boolean;
+  publicationState: 'PUBLISHED' | 'UNPUBLISHED' | 'LEGACY_UNDETERMINED';
   updatedAt: string | null;
   draftResourceCount: number;
   publishedResourceCount: number;

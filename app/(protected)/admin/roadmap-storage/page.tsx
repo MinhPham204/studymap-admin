@@ -106,7 +106,7 @@ export default function AdminRoadmapStoragePage() {
     { title: 'Roadmap', dataIndex: 'name', render: (name: string, row) => <Space orientation="vertical" size={1}><Text strong>{name || 'Untitled'}</Text><Text type="secondary" className="ops-id">{row.roadmapId}</Text></Space>, width: 230 },
     { title: 'Owner', dataIndex: 'ownerId', ellipsis: true },
     { title: 'Visibility', dataIndex: 'visibility', render: (value: string) => <Tag color={value === 'PUBLIC' ? 'green' : 'blue'}>{value}</Tag>, width: 105 },
-    { title: 'Version', key: 'versions', render: (_, row) => <Space wrap>{row.hasDraft && <Tag color="gold">Draft</Tag>}{row.hasPublished && <Tag color="green">Published</Tag>}{!row.hasDraft && !row.hasPublished && <Tag>Unpublished</Tag>}</Space>, width: 150 },
+    { title: 'Version', key: 'versions', render: (_, row) => <Space wrap>{row.hasDraft && <Tag color="gold">Draft</Tag>}{row.publicationState === 'PUBLISHED' && <Tag color="green">Published</Tag>}{row.publicationState === 'UNPUBLISHED' && <Tag>Unpublished</Tag>}{row.publicationState === 'LEGACY_UNDETERMINED' && <Tag color="orange">Legacy status unknown</Tag>}</Space>, width: 185 },
     { title: 'Draft Resources', dataIndex: 'draftResourceCount', align: 'right', width: 125 },
     { title: 'Published Resources', dataIndex: 'publishedResourceCount', align: 'right', width: 145 },
     { title: 'Updated', dataIndex: 'updatedAt', render: formatDate, width: 155 },
@@ -154,7 +154,7 @@ export default function AdminRoadmapStoragePage() {
           {tab === 'roadmaps' ? <>
             <Input allowClear value={search} onChange={(event) => setSearch(event.target.value)} onPressEnter={() => void loadRoadmaps(0)} placeholder="Roadmap name or owner" aria-label="Search roadmaps" />
             <Select allowClear value={visibility || undefined} onChange={(value) => setVisibility(value || '')} placeholder="All visibility levels" options={[{ value: 'PUBLIC', label: 'Public' }, { value: 'PRIVATE', label: 'Private / Group' }, { value: 'GROUP', label: 'Group' }, { value: 'ALL', label: 'All users' }]} />
-            <Select allowClear value={state || undefined} onChange={(value) => setState(value || '')} placeholder="Draft or Published" options={[{ value: 'DRAFT', label: 'Has Draft' }, { value: 'PUBLISHED', label: 'Has Published' }]} />
+            <Select allowClear value={state || undefined} onChange={(value) => setState(value || '')} placeholder="Publication status" options={[{ value: 'DRAFT', label: 'Has Draft' }, { value: 'PUBLISHED', label: 'Published' }, { value: 'UNPUBLISHED', label: 'Unpublished' }, { value: 'UNDETERMINED', label: 'Legacy status unknown' }]} />
             <Input type="datetime-local" value={updatedFrom} onChange={(event) => setUpdatedFrom(event.target.value)} aria-label="Updated from" />
             <Input type="datetime-local" value={updatedTo} onChange={(event) => setUpdatedTo(event.target.value)} aria-label="Updated through" />
           </> : null}
